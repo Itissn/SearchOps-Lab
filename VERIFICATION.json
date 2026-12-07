@@ -4,12 +4,12 @@
   "data": "1000 synthetic products, not customer data",
   "github": {
     "repository": "https://github.com/Itissn/SearchOps-Lab",
-    "run_url": "https://github.com/Itissn/SearchOps-Lab/actions/runs/47814807071",
     "test": "success",
     "publish": "success",
     "authentication": "GitHub OIDC immutable subject restricted to this repository main branch",
     "history_note": "Author contact metadata sanitized for public release; original cloud run reference is retained.",
-    "logs_note": "Original logs retained privately; sanitized output excerpt is in docs/evidence/cloud-release.txt."
+    "logs_note": "Original private runs archived locally and removed from GitHub with owner approval; sanitized output excerpt is in docs/evidence/cloud-release.txt.",
+    "archived_run_id": "47814807071"
   },
   "cloud": {
     "region": "ap-southeast-2",
