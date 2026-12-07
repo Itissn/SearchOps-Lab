@@ -21,9 +21,14 @@ function Get-LabBucket {
 $bucket=Get-LabBucket
 $bootState=Join-Path $localRoot 'bootstrap.tfstate'
 if($Action -in @('Plan','Apply')){
-  TF 'bootstrap' @('init','-input=false')
-  TF 'bootstrap' @($Action.ToLowerInvariant(),"-state=$bootState")
-  if($Action -eq 'Plan'){Write-Host 'Bootstrap plan only. After bootstrap is applied, run Plan again for infra.';return}
+  TF 'bootstrap' @('init','-reconfigure','-input=false',"-backend-config=path=$bootState")
+  TF 'bootstrap' @($Action.ToLowerInvariant())
+  if($Action -eq 'Plan'){
+    if(-not (Test-Path -LiteralPath $bootState)){Write-Host 'Bootstrap not applied yet; review its plan first.';return}
+    TF 'infra' @('init','-reconfigure','-input=false',"-backend-config=bucket=$bucket",'-backend-config=region=ap-southeast-2','-backend-config=use_lockfile=true','-backend-config=encrypt=true')
+    TF 'infra' @('plan')
+    return
+  }
   TF 'infra' @('init','-reconfigure','-input=false',"-backend-config=bucket=$bucket",'-backend-config=region=ap-southeast-2','-backend-config=use_lockfile=true','-backend-config=encrypt=true')
   TF 'infra' @('apply')
   return
@@ -32,7 +37,8 @@ $env:TF_DATA_DIR=Join-Path $localRoot 'terraform\infra'
 if($Action -eq 'Destroy'){
   Write-Host 'Deletes only this lab infrastructure, then lab storage and IAM roles. Generated lab data is discarded.' -ForegroundColor Yellow
   TF 'infra' @('destroy')
-  TF 'bootstrap' @('destroy',"-state=$bootState")
+  TF 'bootstrap' @('init','-reconfigure','-input=false',"-backend-config=path=$bootState")
+  TF 'bootstrap' @('destroy')
   return
 }
 $instance=(& $tf "-chdir=$PSScriptRoot\infra" output -raw instance_id).Trim()
