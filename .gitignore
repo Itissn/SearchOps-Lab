@@ -1,0 +1,13 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+.env
+__pycache__/
+data/products.json
+reports/
+*.zip
+*.tar.gz
+local-config.json
+bootstrap/backend.hcl

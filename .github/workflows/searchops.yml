@@ -1,0 +1,86 @@
+name: Test and publish search catalogue
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: searchops-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.3'
+      - name: Data and release safety tests
+        run: |
+          python -m unittest discover -s tests -v
+          python -m scripts.lab generate
+          python -m scripts.lab validate
+          terraform fmt -check -recursive
+          terraform -chdir=infra init -backend=false -input=false
+          terraform -chdir=infra validate
+          terraform -chdir=bootstrap init -backend=false -input=false
+          terraform -chdir=bootstrap validate
+      - name: Start real search engine
+        run: |
+          sudo sysctl -w vm.max_map_count=262144
+          docker compose up -d
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:9200/_cluster/health; then exit 0; fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+      - name: Index, search and measure
+        run: |
+          python -m scripts.lab index --release ci-v1
+          python -m scripts.lab benchmark --requests 100 --workers 4
+          python -m scripts.lab index --release ci-v2
+          python -m scripts.lab rollback products-ci-v1
+          python -m scripts.lab search 'wireless headphones'
+      - name: Stop local test engine
+        if: always()
+        run: docker compose down -v
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.3'
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-southeast-2
+          role-duration-seconds: 1800
+      - name: Read cloud configuration and preview infrastructure
+        env:
+          LAB_BUCKET: ${{ vars.LAB_BUCKET }}
+        run: |
+          terraform -chdir=infra init -input=false -backend-config="bucket=$LAB_BUCKET" -backend-config="region=ap-southeast-2" -backend-config="use_lockfile=true" -backend-config="encrypt=true"
+          terraform -chdir=infra plan -input=false -detailed-exitcode
+          echo "INSTANCE_ID=$(terraform -chdir=infra output -raw instance_id)" >> "$GITHUB_ENV"
+      - name: Publish verified catalogue using short-lived credentials
+        env:
+          LAB_BUCKET: ${{ vars.LAB_BUCKET }}
+        run: python -m scripts.deploy --bucket "$LAB_BUCKET" --instance "$INSTANCE_ID" --release "gh-${{ github.run_id }}-${{ github.run_attempt }}"

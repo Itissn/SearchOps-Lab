@@ -1,0 +1,48 @@
+SearchOps Lab：先理解，再逐步操作
+
+目标：练习 Xero Search Engineer JD 中的 Terraform、GitHub Actions、云端基础设施、数据管道、搜索索引、监控与问题排查。
+这不是新的 PaperLens 项目，也不是 AI 模型训练。它是独立的商品搜索工程实验。
+
+第一步：体验“搜索系统”
+打开 http://127.0.0.1:8095 。搜索 wireless headphones 或 hiking backpack。
+这是本机真实 OpenSearch 返回的结果，商品数据是模拟的。
+现在先理解：界面发出查询 → 搜索引擎查询索引 → 返回商品。
+
+第二步：理解“数据管道”
+看 scripts/lab.py 的 generate 和 app/catalogue.py 的 validate。
+生成商品 → 检查必填字段、唯一编号、价格 → 创建新索引 → 检查写入条数。
+数据有错时，不能切换正在使用的索引。
+
+第三步：理解“发布与回退”
+products-live 是固定入口，指向 products-demo-v1 等实际索引。
+先建第二版，验证通过后一次性切换入口。旧索引保留，可以切回。
+这模拟搜索平台更新时减少不可用时间的方法，不代表单机有高可用能力。
+
+第四步：理解 Terraform
+bootstrap/main.tf：创建存储桶、权限和 GitHub OIDC 连接。
+infra/main.tf：创建网络、服务器、日志和 CPU 告警。
+infra/user-data.sh：服务器第一次启动时安装 Docker、启动搜索引擎，设置两小时关机。
+Terraform 管“资源是什么”；Python 管“数据如何处理”；OpenSearch 管“如何搜索”。
+
+第五步：理解 GitHub Actions
+.github/workflows/searchops.yml 是自动执行的步骤清单。
+提交代码 → 自动测试 → 启动真实搜索引擎测试 → 通过后取得临时 AWS 凭据 → 检查基础设施有无差异 → 发布到 AWS。
+基础设施有变更时流水线会停止发布，先由人审核、在本地应用变更。
+GitHub 云端登录使用 OIDC，不需要把 AWS 密码或永久访问密钥写进项目。
+
+第六步：看真实结果与局限
+VERIFICATION.json 记录通过哪些测试、在什么环境测量，以及云端是否清理。
+本地测量不能写成 AWS 测量；1000 条模拟商品不能写成生产规模。
+不要声称已经掌握高级云运维。这个实验是学习和面试演示证据。
+
+费用与清理
+本次 EC2 使用 t3.small，20GB 加密磁盘；没有 NAT Gateway、负载均衡器或托管 OpenSearch 集群。
+每次开机两小时自动关机，不等于全部停止收费。完整结束执行 Cloud-Lab.ps1 -Action Destroy。
+按本次确认，联调后清理云资源，保留代码、仓库和验证报告。
+
+代码入口顺序
+1. app/catalogue.py
+2. scripts/lab.py
+3. infra/main.tf
+4. .github/workflows/searchops.yml
+开始时不需要一次看懂全部文件。
