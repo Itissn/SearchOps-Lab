@@ -1,0 +1,24 @@
+Sanitized output excerpt from successful GitHub Actions cloud run 47814807071.
+Extracted from retained original log; job prefixes/timestamps removed.
+No new AWS run was performed for this documentation update.
+
+{
+  "release": "gh-47814807071-1",
+  "index": "products-gh-47814807071-1",
+  "records": 1000,
+  "previous_indexes": [
+    "products-cloud-lesson-v1"
+  ]
+}
+
+{
+  "requests": 100,
+  "concurrency": 4,
+  "successful_nonempty": 100,
+  "failed_or_empty": 0,
+  "p50_ms": 25.67,
+  "p95_ms": 36.44,
+  "requests_per_second": 153.39,
+  "note": "Small synthetic warm-query experiment, client-observed latency; not a production SLA."
+}
+

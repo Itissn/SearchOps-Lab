@@ -11,3 +11,20 @@ reports/
 *.tar.gz
 local-config.json
 bootstrap/backend.hcl
+
+# Private publication drafts, browser screenshots and internal reviews
+/LinkedIn_Review/
+# Local secrets and credentials (use explicit example files only)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+credentials
+*.tfvars
+!*.tfvars.example
+# Local tool environments
+.venv/
+venv/

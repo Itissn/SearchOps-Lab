@@ -1,0 +1,60 @@
+{
+  "project": "SearchOps Lab",
+  "verified_date_nz": "2026-12-08",
+  "data": "1000 synthetic products, not customer data",
+  "github": {
+    "repository": "https://github.com/Itissn/SearchOps-Lab",
+    "run_url": "https://github.com/Itissn/SearchOps-Lab/actions/runs/47814807071",
+    "test": "success",
+    "publish": "success",
+    "authentication": "GitHub OIDC immutable subject restricted to this repository main branch",
+    "history_note": "Author contact metadata sanitized for public release; original cloud run reference is retained.",
+    "logs_note": "Original logs retained privately; sanitized output excerpt is in docs/evidence/cloud-release.txt."
+  },
+  "cloud": {
+    "region": "ap-southeast-2",
+    "instance_type": "t3.small",
+    "release": "gh-47814807071-1",
+    "index": "products-gh-47814807071-1",
+    "records": 1000,
+    "health": "green",
+    "requests": 100,
+    "concurrency": 4,
+    "successful_nonempty": 100,
+    "failed_or_empty": 0,
+    "p50_ms": 25.67,
+    "p95_ms": 36.44,
+    "requests_per_second": 153.39,
+    "measurement": "Client observed from Python on same EC2 host as OpenSearch; short synthetic warm-query test, not Internet end-user latency or production SLA."
+  },
+  "cleanup": {
+    "status": "verified_complete",
+    "verified_date_nz": "2026-12-08",
+    "infra_resources_destroyed": 9,
+    "bootstrap_resources_destroyed": 12,
+    "instance_state": "terminated",
+    "remaining_lab_volumes": 0,
+    "remaining_lab_vpcs": 0,
+    "lab_bucket_exists": false,
+    "lab_roles_exist": false,
+    "lab_oidc_provider_exists": false,
+    "lab_log_group_exists": false,
+    "lab_alarm_exists": false,
+    "remaining_bootstrap_managed_resources": 0,
+    "automatic_cloud_publication_enabled": false,
+    "scope": "Only this experiment; historical usage charges may still appear."
+  },
+  "state_storage": {
+    "bootstrap": "LocalAppData/SearchOpsLab/bootstrap.tfstate",
+    "infra": "Private S3 lab bucket",
+    "secrets_committed": false
+  },
+  "user_cloud_verification": {
+    "query": "Sunny",
+    "total_matches": 200,
+    "returned_index": "products-gh-47814807071-1",
+    "first_id": "sku-00000",
+    "source": "User pasted AWS terminal output",
+    "confirmed": true
+  }
+}
