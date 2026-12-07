@@ -10,7 +10,10 @@ provider "aws" {
   default_tags { tags = { Project = "searchops-lab", Purpose = "learning" } }
 }
 variable "region" { default = "ap-southeast-2" }
-variable "github_repository" { default = "Itissn/SearchOps-Lab" }
+# Exact subject from GitHub's OIDC settings; includes immutable owner/repository IDs.
+variable "github_oidc_subject" {
+  default = "repo:Itissn@147510864/SearchOps-Lab@1486943498:ref:refs/heads/main"
+}
 data "aws_caller_identity" "me" {}
 locals { prefix = "searchops-lab-${data.aws_caller_identity.me.account_id}" }
 
@@ -78,7 +81,7 @@ resource "aws_iam_role" "github" {
     Principal = { Federated = aws_iam_openid_connect_provider.github.arn },
     Condition = { StringEquals = {
       "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com",
-      "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/main"
+      "token.actions.githubusercontent.com:sub" = var.github_oidc_subject
     } }
   }] })
 }
