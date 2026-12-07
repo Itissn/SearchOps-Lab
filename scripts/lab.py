@@ -11,7 +11,7 @@ from app.catalogue import ALIAS, Engine, index_catalogue, query_body, rollback, 
 
 def generate(n):
     templates = [
-        ("Wireless headphones", "Noise cancelling Bluetooth audio for travel and work", "electronics", 89),
+        ("Sunny Wireless headphones", "Noise cancelling Bluetooth audio for travel and work", "electronics", 89),
         ("Hiking backpack", "Water resistant outdoor backpack for walking and camping", "outdoors", 65),
         ("Tennis racket", "Lightweight sports racket for training and weekend tennis", "sports", 110),
         ("Coffee grinder", "Adjustable burr grinder for fresh coffee at home", "kitchen", 75),
